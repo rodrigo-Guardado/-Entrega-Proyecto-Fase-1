@@ -6,15 +6,21 @@ import java.sql.SQLException;
 
 public class ConexionBD {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/sistema_bancario";
-    private static final String USUARIO = "root";
-    //Cambiar CLAVE por la contraseña de MySQL de cada computadora
-    private static final String CLAVE = "";
+    private static final String URL = System.getenv().getOrDefault(
+            "BANCOS_DB_URL", "jdbc:mysql://localhost:3306/sistema_bancario_poo901?serverTimezone=America/El_Salvador");
+    private static final String USUARIO = System.getenv().getOrDefault("BANCOS_DB_USER", "root");
+    private static final String CLAVE = System.getenv().getOrDefault("BANCOS_DB_PASSWORD", "");
 
     private ConexionBD() {
     }
 
     public static Connection getConexion() throws SQLException {
+        try {
+            // Registra Connector/J con el cargador de clases de esta aplicación web.
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("No se encontró el controlador JDBC de MySQL.", e);
+        }
         return DriverManager.getConnection(URL, USUARIO, CLAVE);
     }
 
